@@ -72,9 +72,52 @@ static void test_adjacent_peaks_and_band_edges(void) {
     assert(fm_map_peaks(&map, 34, NULL, 0) == 0);
 }
 
+static void test_quiet_selection_needs_complete_valid_sweep(void) {
+    FmMap map;
+    uint16_t frequency = 0;
+
+    fm_map_clear(&map);
+    assert(!fm_map_quiet_frequency_100khz(&map, &frequency));
+    for(size_t bin = 0; bin < FM_MAP_BIN_COUNT - 1; ++bin) {
+        fm_map_record(&map, bin, 80, true);
+    }
+    assert(!fm_map_quiet_frequency_100khz(&map, &frequency));
+    fm_map_record(&map, FM_MAP_BIN_COUNT - 1, 80, false);
+    assert(!fm_map_quiet_frequency_100khz(&map, &frequency));
+    assert(frequency == 0);
+
+    fm_map_record(&map, FM_MAP_BIN_COUNT - 1, 80, true);
+    assert(fm_map_quiet_frequency_100khz(&map, &frequency));
+    assert(frequency == 877);
+
+    for(size_t bin = FM_MAP_BIN_COUNT - 5; bin < FM_MAP_BIN_COUNT; ++bin) {
+        fm_map_record(&map, bin, 0, true);
+    }
+    assert(fm_map_quiet_frequency_100khz(&map, &frequency));
+    assert(frequency == 1078);
+}
+
+static void test_quiet_selection_prefers_low_adjacent_energy(void) {
+    FmMap map;
+    uint16_t frequency = 0;
+
+    fm_map_clear(&map);
+    for(size_t bin = 0; bin < FM_MAP_BIN_COUNT; ++bin) {
+        fm_map_record(&map, bin, 80, true);
+    }
+    fm_map_record(&map, 20, 0, true);
+    for(size_t bin = 90; bin <= 94; ++bin) {
+        fm_map_record(&map, bin, 35, true);
+    }
+    assert(fm_map_quiet_frequency_100khz(&map, &frequency));
+    assert(frequency == 967);
+}
+
 int main(void) {
     test_frequency_range();
     test_read_and_clear_samples();
     test_adjacent_peaks_and_band_edges();
+    test_quiet_selection_needs_complete_valid_sweep();
+    test_quiet_selection_prefers_low_adjacent_energy();
     return 0;
 }

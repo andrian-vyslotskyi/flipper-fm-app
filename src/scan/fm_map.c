@@ -50,3 +50,25 @@ size_t fm_map_peaks(const FmMap* map, uint8_t min_level, uint16_t* bins, size_t 
 
     return count;
 }
+
+bool fm_map_quiet_frequency_100khz(const FmMap* map, uint16_t* frequency_100khz) {
+    for(size_t bin = 0; bin < FM_MAP_BIN_COUNT; ++bin) {
+        if(!(map->flags[bin] & FmMapValid)) return false;
+    }
+
+    size_t quietest = 2;
+    unsigned lowest_score = UINT16_MAX;
+    for(size_t bin = 2; bin + 2 < FM_MAP_BIN_COUNT; ++bin) {
+        // Skyworks AN307 weights the center and its four nearest channels.
+        const unsigned score = map->levels[bin - 2] + 2 * map->levels[bin - 1] +
+                               6 * map->levels[bin] + 2 * map->levels[bin + 1] +
+                               map->levels[bin + 2];
+        if(score < lowest_score) {
+            quietest = bin;
+            lowest_score = score;
+        }
+    }
+
+    *frequency_100khz = fm_map_frequency_100khz(quietest);
+    return true;
+}
