@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="724" viewBox="0 0 1240 724" role="img" aria-labelledby="title description">
+  <title id="title">Flipper Zero to Si4713 wiring and physical pin order</title>
+  <desc id="description">The Si4713 component side is shown with its eleven header pads nearest the viewer and the audio jack on the right. From left to right the pads are RST, CS, SCL, SDA, GP1, GP2, 3Vo, GND, Vin, LIN and RIN. A separate Ant pad is above the header. The Flipper GPIO edge is shown from the 5V end through both banks and the gap. Connect pin 4 to RST, pin 8 to CS, pin 16 to SCL, pin 15 to SDA, pin 11 to GND, and pin 9 to Vin.</desc>
+  <defs>
+    <circle id="pad" r="9" fill="currentColor" stroke="#fff" stroke-width="2"/>
+    <rect id="socket" x="-18" y="-14" width="36" height="28" rx="5" fill="currentColor"/>
+    <path id="wire-rst" d="M315 236v84h-87v222"/>
+    <path id="wire-cs" d="M373 236v112h39v194"/>
+    <path id="wire-scl" d="M431 236v196h625v110"/>
+    <path id="wire-sda" d="M489 236v165h521v141"/>
+    <path id="wire-gnd" d="M721 236v134h105v172"/>
+    <path id="wire-vin" d="M779 236v223h-45v83"/>
+  </defs>
+  <rect width="1240" height="724" fill="#f7f8fb"/>
+  <g font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#142033">
+    <text x="42" y="57" font-size="36" font-weight="700">Flipper Zero to Si4713 wiring</text>
+    <text x="42" y="86" font-size="17" fill="#43516a">Six individual jumpers · 3.3 V · I²C address 0x11</text>
+
+    <text x="42" y="149" font-size="23" font-weight="700">Si4713 breakout</text>
+    <text x="42" y="176" font-size="16" fill="#43516a">Component side facing you</text>
+    <text x="42" y="198" font-size="16" fill="#43516a">Header nearest you</text>
+    <text x="42" y="220" font-size="16" fill="#43516a">Audio jack on the right</text>
+    <rect x="277" y="114" width="658" height="139" rx="14" fill="#eee9f5" stroke="#8566a4" stroke-width="2"/>
+    <circle cx="293" cy="231" r="7" fill="none" stroke="#8566a4" stroke-width="2"/>
+    <circle cx="919" cy="231" r="7" fill="none" stroke="#8566a4" stroke-width="2"/>
+    <rect x="573" y="152" width="42" height="31" rx="3" fill="#353346"/>
+    <rect x="796" y="143" width="142" height="49" rx="6" fill="#353346"/>
+    <rect x="936" y="155" width="19" height="25" rx="3" fill="#353346"/>
+    <text x="867" y="174" text-anchor="middle" font-size="15" font-weight="650" fill="#fff">3.5 mm jack</text>
+    <circle cx="455" cy="150" r="10" fill="#fff" stroke="#8566a4" stroke-width="3"/>
+    <text x="474" y="156" font-size="16" font-weight="650">Ant</text>
+    <text x="474" y="178" font-size="14" fill="#43516a">Antenna wire</text>
+
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g><use href="#wire-rst" stroke="#f7f8fb" stroke-width="11"/><use href="#wire-rst" stroke="#775090" stroke-width="4"/></g>
+      <g><use href="#wire-cs" stroke="#f7f8fb" stroke-width="11"/><use href="#wire-cs" stroke="#875c16" stroke-width="4"/></g>
+      <g><use href="#wire-scl" stroke="#f7f8fb" stroke-width="11"/><use href="#wire-scl" stroke="#127253" stroke-width="4"/></g>
+      <g><use href="#wire-sda" stroke="#f7f8fb" stroke-width="11"/><use href="#wire-sda" stroke="#1c6194" stroke-width="4"/></g>
+      <g><use href="#wire-gnd" stroke="#f7f8fb" stroke-width="11"/><use href="#wire-gnd" stroke="#3c485d" stroke-width="4"/></g>
+      <g><use href="#wire-vin" stroke="#f7f8fb" stroke-width="11"/><use href="#wire-vin" stroke="#b42c40" stroke-width="4"/></g>
+    </g>
+    <g font-size="16" font-weight="650" text-anchor="middle">
+      <text x="315" y="219">RST</text><use href="#pad" x="315" y="236" color="#775090"/>
+      <text x="373" y="219">CS</text><use href="#pad" x="373" y="236" color="#875c16"/>
+      <text x="431" y="219">SCL</text><use href="#pad" x="431" y="236" color="#127253"/>
+      <text x="489" y="219">SDA</text><use href="#pad" x="489" y="236" color="#1c6194"/>
+      <text x="547" y="219">GP1</text><use href="#pad" x="547" y="236" color="#8a8495"/>
+      <text x="605" y="219">GP2</text><use href="#pad" x="605" y="236" color="#8a8495"/>
+      <text x="663" y="219">3Vo</text><use href="#pad" x="663" y="236" color="#8a8495"/>
+      <text x="721" y="219">GND</text><use href="#pad" x="721" y="236" color="#3c485d"/>
+      <text x="779" y="219">Vin</text><use href="#pad" x="779" y="236" color="#b42c40"/>
+      <text x="837" y="219">LIN</text><use href="#pad" x="837" y="236" color="#8a8495"/>
+      <text x="895" y="219">RIN</text><rect x="887" y="228" width="16" height="16" fill="#8a8495" stroke="#fff" stroke-width="2"/>
+    </g>
+    <g font-size="13" text-anchor="middle" fill="#43516a">
+      <text x="547" y="273">Open</text><text x="605" y="273">Open</text><text x="663" y="273">Open</text>
+      <text x="837" y="273">Open</text><text x="895" y="273">Open</text>
+    </g>
+
+    <text x="42" y="483" font-size="23" font-weight="700">Flipper Zero</text>
+    <text x="42" y="505" font-size="16" fill="#43516a">GPIO edge</text>
+    <rect x="42" y="526" width="1156" height="111" rx="19" fill="#edf0f5" stroke="#c0cad9" stroke-width="2"/>
+    <rect x="68" y="523" width="366" height="39" rx="8" fill="#e2e8f0" stroke="#c0cad9"/>
+    <rect x="712" y="523" width="458" height="39" rx="8" fill="#e2e8f0" stroke="#c0cad9"/>
+    <g color="#d2dbe7">
+      <use href="#socket" x="90" y="542"/><use href="#socket" x="136" y="542"/><use href="#socket" x="182" y="542"/>
+      <use href="#socket" x="274" y="542"/><use href="#socket" x="320" y="542"/><use href="#socket" x="366" y="542"/>
+      <use href="#socket" x="780" y="542"/><use href="#socket" x="872" y="542"/><use href="#socket" x="918" y="542"/>
+      <use href="#socket" x="964" y="542"/><use href="#socket" x="1102" y="542"/><use href="#socket" x="1148" y="542"/>
+    </g>
+    <use href="#socket" x="228" y="542" color="#775090"/><use href="#socket" x="412" y="542" color="#875c16"/>
+    <use href="#socket" x="734" y="542" color="#b42c40"/><use href="#socket" x="826" y="542" color="#3c485d"/>
+    <use href="#socket" x="1010" y="542" color="#1c6194"/><use href="#socket" x="1056" y="542" color="#127253"/>
+    <g text-anchor="middle" font-size="14" font-weight="650">
+      <text x="90" y="547">1</text><text x="136" y="547">2</text><text x="182" y="547">3</text><text x="228" y="547" fill="#fff">4</text>
+      <text x="274" y="547">5</text><text x="320" y="547">6</text><text x="366" y="547">7</text><text x="412" y="547" fill="#fff">8</text>
+      <text x="734" y="547" fill="#fff">9</text><text x="780" y="547">10</text><text x="826" y="547" fill="#fff">11</text>
+      <text x="872" y="547">12</text><text x="918" y="547">13</text><text x="964" y="547">14</text>
+      <text x="1010" y="547" fill="#fff">15</text><text x="1056" y="547" fill="#fff">16</text><text x="1102" y="547">17</text><text x="1148" y="547">18</text>
+    </g>
+    <g text-anchor="middle" font-size="14" fill="#43516a">
+      <text x="90" y="583">5V</text><text x="136" y="583">A7</text><text x="182" y="583">A6</text><text x="228" y="583">A4</text>
+      <text x="274" y="583">B3</text><text x="320" y="583">B2</text><text x="366" y="583">C3</text><text x="412" y="583">GND</text>
+      <text x="573" y="549" font-size="16">Gap between banks</text>
+      <text x="734" y="583">3V3</text><text x="780" y="583">SWC</text><text x="826" y="583">GND</text>
+      <text x="872" y="583">SIO</text><text x="918" y="583">TX</text><text x="964" y="583">RX</text>
+      <text x="1010" y="583">C1</text><text x="1056" y="583">C0</text><text x="1102" y="583">1W</text><text x="1148" y="583">GND</text>
+    </g>
+    <g text-anchor="middle" font-size="15" font-weight="650">
+      <text x="228" y="610" fill="#775090">RST</text><text x="412" y="610" fill="#875c16">CS</text>
+      <text x="734" y="610" fill="#b42c40">Vin</text><text x="826" y="610" fill="#3c485d">GND</text>
+      <text x="1010" y="610" fill="#1c6194">SDA</text><text x="1056" y="610" fill="#127253">SCL</text>
+    </g>
+
+    <text x="42" y="677" font-size="17" fill="#43516a">Flipper orientation · Screen facing you, GPIO above it, IR end left, buttons and USB-C end right.</text>
+    <text x="42" y="701" font-size="17" fill="#43516a">Use individual jumpers or a routed adapter. Leave gray sockets and pads open.</text>
+  </g>
+</svg>
