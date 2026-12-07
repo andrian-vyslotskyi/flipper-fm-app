@@ -124,32 +124,30 @@ static void fm_draw_settings(Canvas* canvas, const FmView* view) {
     const unsigned frequency = draft->frequency_100khz;
     char text[24];
     fm_heading(canvas, "Settings");
-    canvas_draw_str(canvas, 5, 23 + 12 * view->setting_item, ">");
-    canvas_draw_str(canvas, 16, 23, "Frequency mode");
-    fm_right(canvas, 23, draft->auto_frequency ? "Auto" : "Manual");
-    canvas_draw_str(canvas, 16, 35, "Manual frequency");
+    canvas_draw_str(canvas, 5, 22 + 10 * view->setting_item, ">");
+    canvas_draw_str(canvas, 16, 22, "Mode");
+    fm_right(canvas, 22, draft->auto_frequency ? "Auto" : "Manual");
+    canvas_draw_str(canvas, 16, 32, "Frequency");
     snprintf(text, sizeof(text), "%u.%u MHz", frequency / 10, frequency % 10);
-    fm_right(canvas, 35, text);
-    canvas_draw_str(canvas, 16, 47, "TX power");
+    fm_right(canvas, 32, text);
+    canvas_draw_str(canvas, 16, 42, "TX power");
     snprintf(text, sizeof(text), "%u dBuV", (unsigned)draft->power_dbuv);
-    fm_right(canvas, 47, text);
-    if(view->save_failed) {
-        canvas_draw_str(canvas, 4, 63, "Save failed");
-        fm_right(canvas, 63, "OK Retry");
-    } else {
-        canvas_draw_str(canvas, 4, 63, "<> Change");
-        fm_center(canvas, 63, "OK Save");
-        fm_right(canvas, 63, "Back Cancel");
-    }
+    fm_right(canvas, 42, text);
+    canvas_draw_str(canvas, 16, 52, "Audio");
+    fm_right(canvas, 52, draft->mono_audio ? "Mono" : "Stereo");
+    if(view->save_failed) fm_right(canvas, 9, "Save failed");
+    canvas_draw_str(canvas, 4, 63, view->save_failed ? "OK Retry" : "OK Save");
+    fm_right(canvas, 63, "Back Cancel");
 }
 
 static void fm_draw_tx_ready(Canvas* canvas, const FmView* view) {
     const unsigned frequency = fm_tx_frequency(view);
+    const bool scanned = view->scanned == FM_MAP_BIN_COUNT;
     char text[28];
     fm_heading(canvas, "Transmit");
-    fm_right(canvas, 9, "RF off");
+    fm_right(canvas, 9, view->settings.mono_audio ? "Mono / RF off" : "Stereo / RF off");
     if(frequency == 0) {
-        fm_center(canvas, 29, "Find a quiet channel");
+        fm_center(canvas, 29, scanned ? "No clear channel" : "Find a quiet channel");
     } else {
         snprintf(
             text,
@@ -162,20 +160,23 @@ static void fm_draw_tx_ready(Canvas* canvas, const FmView* view) {
     }
     snprintf(text, sizeof(text), "TX power  %u dBuV", (unsigned)view->settings.power_dbuv);
     fm_center(canvas, 43, text);
-    canvas_draw_str(canvas, 4, 63, frequency == 0 ? "OK Find quiet FM" : "OK Start");
+    const char* action = "OK Start";
+    if(frequency == 0) action = scanned ? "OK Rescan" : "OK Find quiet FM";
+    canvas_draw_str(canvas, 4, 63, action);
     fm_right(canvas, 63, "> Settings");
 }
 
-static void fm_draw_tx_active(Canvas* canvas, const Si4713TxStatus* status) {
+static void fm_draw_tx_active(Canvas* canvas, const FmView* view) {
+    const Si4713TxStatus* status = &view->tx_status;
     const unsigned frequency = status->frequency_100khz;
     char text[24];
     fm_heading(canvas, "Transmitting");
-    fm_right(canvas, 9, "Stereo");
+    fm_right(canvas, 9, view->settings.mono_audio ? "Mono" : "Stereo");
     snprintf(text, sizeof(text), "%u.%u MHz", frequency / 10, frequency % 10);
     canvas_set_font(canvas, FontPrimary);
     fm_center(canvas, 27, text);
     canvas_set_font(canvas, FontSecondary);
-    snprintf(text, sizeof(text), "TX  %u dBuV", (unsigned)status->power_dbuv);
+    snprintf(text, sizeof(text), "Set %u dBuV", (unsigned)status->power_dbuv);
     canvas_draw_str(canvas, 4, 39, text);
     fm_right(canvas, 39, status->audio_silent ? "Audio quiet" : "Audio signal");
     snprintf(text, sizeof(text), "%d dBFS", (int)status->input_dbfs);
@@ -209,7 +210,7 @@ void fm_views_draw(Canvas* canvas, const FmView* view) {
         fm_center(canvas, 34, "Starting Si4713");
         break;
     case FmTxActive:
-        fm_draw_tx_active(canvas, &view->tx_status);
+        fm_draw_tx_active(canvas, view);
         break;
     case FmTxError:
         fm_heading(canvas, "Transmission stopped");

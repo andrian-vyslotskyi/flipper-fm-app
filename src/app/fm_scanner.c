@@ -103,6 +103,7 @@ static void fm_start_scan(FmApp* app, bool find_quiet) {
     FmView* view = &app->view;
     view->find_quiet = find_quiet;
     view->quiet_frequency_100khz = 0;
+    view->scanned = 0;
     furi_mutex_release(app->mutex);
     fm_set_screen(app, FmScanChecking, NULL);
 
@@ -114,7 +115,6 @@ static void fm_start_scan(FmApp* app, bool find_quiet) {
     }
     furi_mutex_acquire(app->mutex, FuriWaitForever);
     fm_map_clear(&view->map);
-    view->scanned = 0;
     view->highest_level = 0;
     view->screen = FmScanning;
     furi_mutex_release(app->mutex);
@@ -140,10 +140,11 @@ static void fm_scan_step(FmApp* app) {
     view->highest_level = MAX(view->highest_level, level);
     if(view->scanned == FM_MAP_BIN_COUNT) {
         si4713_stop();
-        const bool quiet_found = fm_map_quiet_frequency_100khz(&view->map, &view->quiet_frequency_100khz);
+        uint16_t quiet_frequency;
+        view->quiet_frequency_100khz =
+            fm_map_quiet_frequency_100khz(&view->map, &quiet_frequency) ? quiet_frequency : 0;
         if(view->find_quiet) {
-            view->screen = quiet_found ? FmTxReady : FmScanError;
-            view->error = quiet_found ? NULL : "No quiet channel measured";
+            view->screen = FmTxReady;
         } else {
             fm_update_peaks(view);
             view->screen = FmScanComplete;
@@ -198,9 +199,11 @@ static void fm_start_transmit(FmApp* app) {
     }
     fm_set_screen(app, FmTxStarting, NULL);
     const Si4713Status status = si4713_start();
+    const FmSettings* settings = &app->view.settings;
     if(status != Si4713Ready) {
         fm_tx_fail(app, fm_board_error(status));
-    } else if(!si4713_transmit(frequency, app->view.settings.power_dbuv) || !fm_read_transmit(app)) {
+    } else if(!si4713_transmit(frequency, settings->power_dbuv, settings->mono_audio) ||
+              !fm_read_transmit(app)) {
         fm_tx_fail(app, "Could not start FM output");
     }
 }
@@ -253,6 +256,9 @@ static void fm_edit_setting(FmView* view, int step) {
         }
         break;
     }
+    case FmSettingAudio:
+        draft->mono_audio = step > 0;
+        break;
     }
 }
 
@@ -260,7 +266,7 @@ static void fm_settings_input(FmApp* app, InputKey key) {
     furi_mutex_acquire(app->mutex, FuriWaitForever);
     FmView* view = &app->view;
     if(key == InputKeyUp && view->setting_item > FmSettingMode) view->setting_item--;
-    if(key == InputKeyDown && view->setting_item < FmSettingPower) view->setting_item++;
+    if(key == InputKeyDown && view->setting_item < FmSettingAudio) view->setting_item++;
     if(key == InputKeyLeft || key == InputKeyRight) {
         fm_edit_setting(view, key == InputKeyRight ? 1 : -1);
         view->save_failed = false;

@@ -79,38 +79,87 @@ static void test_quiet_selection_needs_complete_valid_sweep(void) {
     fm_map_clear(&map);
     assert(!fm_map_quiet_frequency_100khz(&map, &frequency));
     for(size_t bin = 0; bin < FM_MAP_BIN_COUNT - 1; ++bin) {
-        fm_map_record(&map, bin, 80, true);
+        fm_map_record(&map, bin, 15, true);
     }
     assert(!fm_map_quiet_frequency_100khz(&map, &frequency));
-    fm_map_record(&map, FM_MAP_BIN_COUNT - 1, 80, false);
+    fm_map_record(&map, FM_MAP_BIN_COUNT - 1, 15, false);
     assert(!fm_map_quiet_frequency_100khz(&map, &frequency));
     assert(frequency == 0);
 
-    fm_map_record(&map, FM_MAP_BIN_COUNT - 1, 80, true);
+    fm_map_record(&map, FM_MAP_BIN_COUNT - 1, 15, true);
     assert(fm_map_quiet_frequency_100khz(&map, &frequency));
-    assert(frequency == 877);
+    assert(frequency == 879);
 
-    for(size_t bin = FM_MAP_BIN_COUNT - 5; bin < FM_MAP_BIN_COUNT; ++bin) {
+    for(size_t bin = FM_MAP_BIN_COUNT - 9; bin < FM_MAP_BIN_COUNT; ++bin) {
         fm_map_record(&map, bin, 0, true);
     }
     assert(fm_map_quiet_frequency_100khz(&map, &frequency));
-    assert(frequency == 1078);
+    assert(frequency == 1076);
 }
 
-static void test_quiet_selection_prefers_low_adjacent_energy(void) {
+static void test_quiet_selection_skips_elevated_guard_bins(void) {
     FmMap map;
     uint16_t frequency = 0;
 
     fm_map_clear(&map);
     for(size_t bin = 0; bin < FM_MAP_BIN_COUNT; ++bin) {
-        fm_map_record(&map, bin, 80, true);
+        fm_map_record(&map, bin, 15, true);
     }
-    fm_map_record(&map, 20, 0, true);
-    for(size_t bin = 90; bin <= 94; ++bin) {
-        fm_map_record(&map, bin, 35, true);
+    // A peak on the first bin is outside the old weighted window, but inside the guard.
+    fm_map_record(&map, 0, 40, true);
+    assert(fm_map_quiet_frequency_100khz(&map, &frequency));
+    assert(frequency == 880);
+    // A less prominent peak still blocks when it rises 12 dB above the measured floor.
+    fm_map_record(&map, 0, 27, true);
+    assert(fm_map_quiet_frequency_100khz(&map, &frequency));
+    assert(frequency == 880);
+}
+
+static void test_quiet_selection_prefers_lowest_guard_peak(void) {
+    FmMap map;
+    uint16_t frequency = 0;
+
+    fm_map_clear(&map);
+    for(size_t bin = 0; bin < FM_MAP_BIN_COUNT; ++bin) {
+        fm_map_record(&map, bin, 38, true);
+    }
+    for(size_t bin = 16; bin <= 24; ++bin) {
+        fm_map_record(&map, bin, 19, true);
+    }
+    fm_map_record(&map, 16, 30, true);
+    fm_map_record(&map, 20, 10, true);
+    for(size_t bin = 88; bin <= 96; ++bin) {
+        fm_map_record(&map, bin, 20, true);
     }
     assert(fm_map_quiet_frequency_100khz(&map, &frequency));
     assert(frequency == 967);
+
+    // When the guard peaks match, the quieter center and nearest neighbors win.
+    fm_map_record(&map, 16, 20, true);
+    assert(fm_map_quiet_frequency_100khz(&map, &frequency));
+    assert(frequency == 895);
+}
+
+static void test_quiet_selection_rejects_noisy_band(void) {
+    FmMap map;
+    uint16_t frequency = 0;
+
+    fm_map_clear(&map);
+    for(size_t bin = 0; bin < FM_MAP_BIN_COUNT; ++bin) {
+        fm_map_record(&map, bin, 38, true);
+    }
+    assert(!fm_map_quiet_frequency_100khz(&map, &frequency));
+
+    // A very quiet center cannot make occupied neighbors acceptable.
+    fm_map_record(&map, 100, 8, true);
+    assert(!fm_map_quiet_frequency_100khz(&map, &frequency));
+
+    // High background can still permit a quiet pocket, but it does not raise the ceiling.
+    for(size_t bin = 96; bin <= 104; ++bin) {
+        fm_map_record(&map, bin, 26, true);
+    }
+    assert(!fm_map_quiet_frequency_100khz(&map, &frequency));
+    assert(frequency == 0);
 }
 
 int main(void) {
@@ -118,6 +167,8 @@ int main(void) {
     test_read_and_clear_samples();
     test_adjacent_peaks_and_band_edges();
     test_quiet_selection_needs_complete_valid_sweep();
-    test_quiet_selection_prefers_low_adjacent_energy();
+    test_quiet_selection_skips_elevated_guard_bins();
+    test_quiet_selection_prefers_lowest_guard_peak();
+    test_quiet_selection_rejects_noisy_band();
     return 0;
 }

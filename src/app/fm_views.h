@@ -31,6 +31,7 @@ typedef enum {
     FmSettingMode,
     FmSettingFrequency,
     FmSettingPower,
+    FmSettingAudio,
 } FmSettingItem;
 
 typedef struct {

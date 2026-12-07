@@ -27,9 +27,9 @@ Si4713Status si4713_start(void);
 void si4713_stop(void);
 bool si4713_measure(uint16_t frequency_100khz, uint8_t* level_dbuv);
 
-// Start analog stereo transmission after si4713_start returns Si4713Ready.
+// Start analog transmission after si4713_start returns Si4713Ready.
 // Failure asserts reset. Call si4713_stop to end transmission normally.
-bool si4713_transmit(uint16_t frequency_100khz, uint8_t power_dbuv);
+bool si4713_transmit(uint16_t frequency_100khz, uint8_t power_dbuv, bool mono_audio);
 
 // Read the active carrier and input level. Failure asserts reset.
 bool si4713_read_tx_status(Si4713TxStatus* status);

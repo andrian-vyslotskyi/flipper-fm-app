@@ -1,12 +1,12 @@
 # Flipper FM App
 
-FM App maps nearby RF activity with the Sigmanortec Si4713 breakout. The v0.2 preview adds analog stereo FM transmission and a scan-based quiet-frequency search. The v0.1 release is the receive-only FM Scanner and has its original `fm-scanner-*.fap` downloads. [Si4713 breakout](https://sigmanortec.ro/en/fm-transmitter-module-si4713-i2c-3-5vdc) · [FM Scanner v0.1](https://github.com/andrian-vyslotskyi/flipper-fm-app/releases/tag/v0.1)
+FM App maps nearby RF activity with the Sigmanortec Si4713 breakout. The v0.2 preview adds analog mono and stereo FM transmission and a scan-based quiet-frequency search. The v0.1 release is the receive-only FM Scanner and has its original `fm-scanner-*.fap` downloads. [Si4713 breakout](https://sigmanortec.ro/en/fm-transmitter-module-si4713-i2c-3-5vdc) · [FM Scanner v0.1](https://github.com/andrian-vyslotskyi/flipper-fm-app/releases/tag/v0.1)
 
 ## Wire and install
 
 Use the physical connector diagram and soldering checklist. Each connected breakout pin goes to its own Flipper pin. Wire breakout **CS to pin 8 (GND)** to select I²C address `0x11`. Wire breakout **GND to pin 11 (GND)**. [Connection diagram](docs/wiring.svg) · [Soldering checklist](docs/wiring.md)
 
-1. Download `fm-app-<firmware>.fap` for official 1.5.1, Momentum mntm-012, or Momentum dev d3f89dfe. [FM App v0.2 preview](https://github.com/andrian-vyslotskyi/flipper-fm-app/releases/tag/v0.2-preview)
+1. Download `fm-app-<firmware>.fap` for official 1.5.1, Momentum mntm-012, or Momentum dev d3f89dfe. [FM App v0.2 preview](https://github.com/andrian-vyslotskyi/flipper-fm-app/releases/tag/v0.2-preview.2)
 2. In qFlipper, copy the FAP to `apps/GPIO/` as `fm_app.fap` on the Flipper microSD card. Use that filename when updating so the app keeps its settings. Open **Apps → GPIO → FM App**.
 3. Use **Up/Down** to select **Scan**, **Transmit**, or **Settings**, and press **OK** to open it.
 
@@ -20,11 +20,13 @@ The plot shows received noise level (RNL). It marks the strongest bin in each co
 
 ## Transmit from an iPhone
 
-1. Connect the iPhone's headphone jack or analog headphone adapter to the Si4713 audio jack with a 3.5 mm stereo cable. Start audio playback on the iPhone. The app transmits analog stereo audio only. [Audio connection](docs/wiring.md#connect-iphone-audio-for-v02) · [Apple headphone adapters](https://support.apple.com/en-us/108042)
-2. Open **Transmit**. Review the frequency and power shown. Press **Right** to open Settings.
-3. In **Auto** mode, if the app has no complete sweep, press **OK** to scan for a quiet channel. When the frequency appears, press **OK** again to start transmission. With an available frequency, pressing **OK** on the transmit screen starts transmission.
+1. Attach a wire antenna to the breakout’s separate **Ant** pad before transmitting. Connect the iPhone’s headphone jack or analog headphone adapter to the Si4713 audio jack with a 3.5 mm stereo cable, then start playback. [Antenna and audio connections](docs/wiring.md#connect-iphone-audio-for-v02) · [Apple headphone adapters](https://support.apple.com/en-us/108042)
+2. Open **Transmit** and review the frequency, power, and audio mode. Press **Right** to open Settings. Choose **Mono** there for a mono transmission.
+3. In **Auto** mode, press **OK** to search if the app has no complete sweep. Press **OK** again when the frequency appears to start transmission. If the screen shows **No clear channel**, rescan or choose Manual in Settings.
 4. Tune your FM receiver to the displayed frequency. The Flipper shows the tuned frequency, the Si4713 power setting, and the analog input level in dBFS. The audio meter labels a low input level as **Audio quiet**.
 5. Press **OK** to stop and return to the transmit screen, or **Back** to stop and return to the main menu. The app also resets the module and stops transmission if a status check fails.
+
+If the receiver hisses the same with TX on and off, confirm the antenna wire is soldered to **Ant** and the receiver is manually tuned to the Flipper’s displayed frequency. A moving audio meter confirms input to the Si4713. The displayed dBµV value is the chip’s programmed output setting. [Si4713 TX status reference](https://cdn-shop.adafruit.com/datasheets/SiLabs%20Programming%20guide%20AN332.pdf#page=22)
 
 ## Settings
 
@@ -35,17 +37,19 @@ Use **Up/Down** to select a row and **Left/Right** to change its value. **OK** s
 | Frequency mode | Auto or Manual | Auto |
 | Manual frequency | 87.5–108.0 MHz in 0.1 MHz steps | 99.5 MHz |
 | Transmit power | 88–115 dBµV | 88 dBµV |
+| Audio | Stereo or Mono | Stereo |
 
-Auto weighs the measured RF level at a frequency and at the two neighboring readings on each side. It chooses the lowest-scoring center frequency from 87.7 to 107.8 MHz, with the lower frequency winning ties. The power setting specifies the chip's nominal RF output voltage. [Skyworks receive-power scan primer](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/application-notes/AN307.pdf#page=3) · [Silicon Labs power command](https://cdn-shop.adafruit.com/datasheets/SiLabs%20Programming%20guide%20AN332.pdf#page=20)
+Auto requires a quiet center and checks RF energy up to 400 kHz on both sides. It rejects channels with elevated energy in that window, then ranks the remaining channels by their strongest nearby reading. Auto centers range from 87.9 to 107.6 MHz so each has a full measurement window. [Skyworks receive-power scan primer](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/application-notes/AN307.pdf#page=2)
 
-For a manual config edit, close FM App and edit `apps_data/fm_app/settings.txt` on the microSD card. The data folder matches the installed FAP filename without `.fap`. Keep the fields in this order. `Auto frequency` is `1` for Auto or `0` for Manual. The saved frequency is in units of 100 kHz, so `995` means 99.5 MHz.
+For a manual config edit, close FM App and edit `apps_data/fm_app/settings.txt` on the microSD card. The data folder matches the installed FAP filename without `.fap`. Keep the fields in this order. `Auto frequency` is `1` for Auto or `0` for Manual. The saved frequency is in units of 100 kHz, so `995` means 99.5 MHz. `Mono audio` is `1` for Mono or `0` for Stereo. Version 1 settings carry over in Stereo until you choose Mono and save.
 
 ```text
 Filetype: Flipper FM App Settings
-Version: 1
+Version: 2
 Auto frequency: 0
 Frequency 100 kHz: 995
 Power dBuV: 88
+Mono audio: 1
 ```
 
 ## Build and release

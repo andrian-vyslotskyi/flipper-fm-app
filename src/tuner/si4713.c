@@ -18,6 +18,7 @@ enum {
     Si4713AudioStatus = 0x34,
     Si4713TxComponentEnable = 0x2100,
     Si4713TxPreemphasis = 0x2106,
+    Si4713MonoWithoutRds = 0x0000,
     Si4713StereoWithoutRds = 0x0003,
     Si4713Preemphasis50Us = 0x0001,
     Si4713ClearToSend = 0x80,
@@ -184,13 +185,14 @@ bool si4713_measure(uint16_t frequency_100khz, uint8_t* level_dbuv) {
     return true;
 }
 
-bool si4713_transmit(uint16_t frequency_100khz, uint8_t power_dbuv) {
+bool si4713_transmit(uint16_t frequency_100khz, uint8_t power_dbuv, bool mono_audio) {
     if(!si4713_tx_frequency_valid(frequency_100khz) || !si4713_tx_power_valid(power_dbuv)) {
         si4713_stop();
         return false;
     }
 
     const uint16_t frequency_10khz = frequency_100khz * 10U;
+    const uint16_t components = mono_audio ? Si4713MonoWithoutRds : Si4713StereoWithoutRds;
     const uint8_t power_off[] = {Si4713TunePower, 0, 0, 0, 0};
     const uint8_t tune_frequency[] = {
         Si4713TuneFrequency,
@@ -203,7 +205,7 @@ bool si4713_transmit(uint16_t frequency_100khz, uint8_t power_dbuv) {
 
     // Verify that the output is off before tuning to the selected frequency.
     if(!si4713_apply_tx_tune(power_off, sizeof(power_off), result) || result[5] != 0 ||
-       !si4713_set_property(Si4713TxComponentEnable, Si4713StereoWithoutRds) ||
+       !si4713_set_property(Si4713TxComponentEnable, components) ||
        !si4713_set_property(Si4713TxPreemphasis, Si4713Preemphasis50Us) ||
        !si4713_apply_tx_tune(tune_frequency, sizeof(tune_frequency), result) ||
        ((uint16_t)(result[2] << 8) | result[3]) != frequency_10khz || result[5] != 0 ||

@@ -8,6 +8,7 @@ typedef struct {
     bool auto_frequency;
     uint16_t frequency_100khz;
     uint8_t power_dbuv;
+    bool mono_audio;
 } FmSettings;
 
 FmSettings fm_settings_load(void);

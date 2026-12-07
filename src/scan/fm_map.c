@@ -5,6 +5,11 @@
 enum {
     FmMapSampled = 1 << 0,
     FmMapValid = 1 << 1,
+    FmQuietGuardBins = 4,
+    FmQuietCenterRise = 5,
+    FmQuietGuardRise = 12,
+    FmQuietCenterLimit = 25,
+    FmQuietGuardLimit = 32,
 };
 
 void fm_map_clear(FmMap* map) {
@@ -51,24 +56,60 @@ size_t fm_map_peaks(const FmMap* map, uint8_t min_level, uint16_t* bins, size_t 
     return count;
 }
 
-bool fm_map_quiet_frequency_100khz(const FmMap* map, uint16_t* frequency_100khz) {
+static bool fm_map_noise_floor(const FmMap* map, uint8_t* floor) {
+    uint16_t level_counts[UINT8_MAX + 1] = {0};
     for(size_t bin = 0; bin < FM_MAP_BIN_COUNT; ++bin) {
         if(!(map->flags[bin] & FmMapValid)) return false;
+        ++level_counts[map->levels[bin]];
     }
 
-    size_t quietest = 2;
+    size_t count = 0;
+    for(unsigned level = 0; level <= UINT8_MAX; ++level) {
+        count += level_counts[level];
+        if(count > FM_MAP_BIN_COUNT / 4) {
+            *floor = (uint8_t)level;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool fm_map_quiet_frequency_100khz(const FmMap* map, uint16_t* frequency_100khz) {
+    uint8_t floor;
+    if(!fm_map_noise_floor(map, &floor)) return false;
+
+    // Keep absolute ceilings even when the entire band has an elevated noise floor.
+    const unsigned center_limit =
+        floor + FmQuietCenterRise < FmQuietCenterLimit ? floor + FmQuietCenterRise :
+                                                        FmQuietCenterLimit;
+    const unsigned guard_limit =
+        floor + FmQuietGuardRise < FmQuietGuardLimit ? floor + FmQuietGuardRise : FmQuietGuardLimit;
+
+    size_t quietest = FM_MAP_BIN_COUNT;
+    unsigned lowest_peak = UINT16_MAX;
     unsigned lowest_score = UINT16_MAX;
-    for(size_t bin = 2; bin + 2 < FM_MAP_BIN_COUNT; ++bin) {
-        // Skyworks AN307 weights the center and its four nearest channels.
+    for(size_t bin = FmQuietGuardBins; bin + FmQuietGuardBins < FM_MAP_BIN_COUNT; ++bin) {
+        if(map->levels[bin] > center_limit) continue;
+
+        unsigned peak = 0;
+        for(size_t neighbor = bin - FmQuietGuardBins; neighbor <= bin + FmQuietGuardBins;
+            ++neighbor) {
+            if(map->levels[neighbor] > peak) peak = map->levels[neighbor];
+        }
+        if(peak >= guard_limit || peak > lowest_peak) continue;
+
+        // Use the Skyworks AN307 adjacent-channel score after checking the whole guard.
         const unsigned score = map->levels[bin - 2] + 2 * map->levels[bin - 1] +
                                6 * map->levels[bin] + 2 * map->levels[bin + 1] +
                                map->levels[bin + 2];
-        if(score < lowest_score) {
+        if(peak < lowest_peak || score < lowest_score) {
             quietest = bin;
+            lowest_peak = peak;
             lowest_score = score;
         }
     }
 
+    if(quietest == FM_MAP_BIN_COUNT) return false;
     *frequency_100khz = fm_map_frequency_100khz(quietest);
     return true;
 }
