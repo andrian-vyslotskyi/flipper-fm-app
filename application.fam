@@ -1,6 +1,6 @@
 App(
     appid="flipper_fm_scanner",
-    name="FM App",
+    name="[Si4713] FM App",
     apptype=FlipperAppType.EXTERNAL,
     entry_point="flipper_fm_scanner_app",
     requires=["gui", "storage"],
@@ -13,5 +13,6 @@ App(
         "src/tuner/*.c",
     ],
     fap_category="GPIO",
+    fap_icon="icon.png",
     fap_version=(0, 2),
 )

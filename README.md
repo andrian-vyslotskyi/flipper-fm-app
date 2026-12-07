@@ -7,7 +7,7 @@ FM App maps nearby RF activity with the Sigmanortec Si4713 breakout. The v0.2 pr
 Use the physical connector diagram and soldering checklist. Each connected breakout pin goes to its own Flipper pin. Wire breakout **CS to pin 8 (GND)** to select I²C address `0x11`. Wire breakout **GND to pin 11 (GND)**. [Connection diagram](docs/wiring.svg) · [Soldering checklist](docs/wiring.md)
 
 1. Download `fm-app-<firmware>.fap` for official 1.5.1, Momentum mntm-012, or Momentum dev d3f89dfe. [FM App v0.2 preview.3](https://github.com/andrian-vyslotskyi/flipper-fm-app/releases/tag/v0.2-preview.3)
-2. In qFlipper, copy the FAP to `apps/GPIO/` as `fm_app.fap` on the Flipper microSD card. Use that filename when updating so the app keeps its settings. Open **Apps → GPIO → FM App**.
+2. In qFlipper, copy the FAP to `apps/GPIO/` as `fm_app.fap` on the Flipper microSD card. Use that filename when updating so the app keeps its settings. Open **Apps → GPIO → [Si4713] FM App**.
 3. Use **Up/Down** to select **Scan**, **Transmit**, or **Settings**, and press **OK** to open it.
 
 ## Scan the FM band
@@ -32,7 +32,7 @@ If the receiver hisses the same with TX on and off, confirm the antenna wire is 
 
 Use **Up/Down** to select a row and **Left/Right** to change its value. **OK** saves the settings to the microSD card. **Back** discards your changes.
 
-Select **Settings → Wiring diagram** and press **OK** to open it. Press **Back** to return to Settings. The diagram is available with the Si4713 disconnected. Match the pin labels and use any jumper color. [Full wiring diagram and checklist](docs/wiring.md)
+Select **Settings → Wiring diagram** and press **OK** to open the GPIO page. Press **Right** for the separate **Ant** wire and 3.5 mm audio jack connections, **Left** to return to GPIO, or **Back** to return to Settings. The diagram is available with the Si4713 disconnected. Match the pin labels and use any jumper color. [Full wiring diagram and checklist](docs/wiring.md)
 
 | Setting | Values | Default |
 | --- | --- | --- |

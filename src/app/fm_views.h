@@ -20,6 +20,7 @@ typedef enum {
     FmTxError,
     FmSettingsScreen,
     FmWiringScreen,
+    FmWiringAccessoriesScreen,
 } FmScreen;
 
 typedef enum {

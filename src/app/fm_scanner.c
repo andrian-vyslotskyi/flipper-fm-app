@@ -337,12 +337,18 @@ static void fm_ok(FmApp* app) {
 static bool fm_handle_input(FmApp* app, const FmInput* input) {
     const FmScreen screen = app->view.screen;
     const InputKey key = input->key;
+    if(screen == FmWiringScreen || screen == FmWiringAccessoriesScreen) {
+        if(key == InputKeyBack) fm_set_screen(app, FmSettingsScreen, NULL);
+        if(key == InputKeyRight && screen == FmWiringScreen) {
+            fm_set_screen(app, FmWiringAccessoriesScreen, NULL);
+        }
+        if(key == InputKeyLeft && screen == FmWiringAccessoriesScreen) {
+            fm_set_screen(app, FmWiringScreen, NULL);
+        }
+        return true;
+    }
     if(key == InputKeyBack) {
         if(screen == FmHome) return false;
-        if(screen == FmWiringScreen) {
-            fm_set_screen(app, FmSettingsScreen, NULL);
-            return true;
-        }
         si4713_stop();
         FmScreen next = FmHome;
         if(screen == FmSettingsScreen) {
