@@ -19,6 +19,7 @@ typedef enum {
     FmTxActive,
     FmTxError,
     FmSettingsScreen,
+    FmWiringScreen,
 } FmScreen;
 
 typedef enum {
@@ -32,6 +33,7 @@ typedef enum {
     FmSettingFrequency,
     FmSettingPower,
     FmSettingAudio,
+    FmSettingWiring,
 } FmSettingItem;
 
 typedef struct {

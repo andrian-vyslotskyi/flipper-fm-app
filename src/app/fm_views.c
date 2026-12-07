@@ -122,22 +122,57 @@ static void fm_draw_scan(Canvas* canvas, const FmView* view) {
 static void fm_draw_settings(Canvas* canvas, const FmView* view) {
     const FmSettings* draft = &view->draft;
     const unsigned frequency = draft->frequency_100khz;
+    const uint8_t first_row = 20;
+    const uint8_t row_spacing = 8;
     char text[24];
     fm_heading(canvas, "Settings");
-    canvas_draw_str(canvas, 5, 22 + 10 * view->setting_item, ">");
-    canvas_draw_str(canvas, 16, 22, "Mode");
-    fm_right(canvas, 22, draft->auto_frequency ? "Auto" : "Manual");
-    canvas_draw_str(canvas, 16, 32, "Frequency");
+    canvas_draw_str(canvas, 5, first_row + row_spacing * view->setting_item, ">");
+    canvas_draw_str(canvas, 16, first_row, "Mode");
+    fm_right(canvas, first_row, draft->auto_frequency ? "Auto" : "Manual");
+    canvas_draw_str(canvas, 16, first_row + row_spacing, "Frequency");
     snprintf(text, sizeof(text), "%u.%u MHz", frequency / 10, frequency % 10);
-    fm_right(canvas, 32, text);
-    canvas_draw_str(canvas, 16, 42, "TX power");
+    fm_right(canvas, first_row + row_spacing, text);
+    canvas_draw_str(canvas, 16, first_row + 2 * row_spacing, "TX power");
     snprintf(text, sizeof(text), "%u dBuV", (unsigned)draft->power_dbuv);
-    fm_right(canvas, 42, text);
-    canvas_draw_str(canvas, 16, 52, "Audio");
-    fm_right(canvas, 52, draft->mono_audio ? "Mono" : "Stereo");
+    fm_right(canvas, first_row + 2 * row_spacing, text);
+    canvas_draw_str(canvas, 16, first_row + 3 * row_spacing, "Audio");
+    fm_right(canvas, first_row + 3 * row_spacing, draft->mono_audio ? "Mono" : "Stereo");
+    canvas_draw_str(canvas, 16, first_row + 4 * row_spacing, "Wiring diagram");
+    canvas_draw_line(canvas, 4, 55, 123, 55);
     if(view->save_failed) fm_right(canvas, 9, "Save failed");
-    canvas_draw_str(canvas, 4, 63, view->save_failed ? "OK Retry" : "OK Save");
+    const char* action = view->save_failed ? "OK Retry" : "OK Save";
+    if(view->setting_item == FmSettingWiring) action = "OK Open";
+    canvas_draw_str(canvas, 4, 63, action);
     fm_right(canvas, 63, "Back Cancel");
+}
+
+static void fm_draw_wiring(Canvas* canvas) {
+    static const struct {
+        const char* module_pin;
+        const char* flipper_pin;
+    } connections[] = {
+        {"RST", "4  A4"},
+        {"CS", "8  GND"},
+        {"SCL", "16  C0"},
+        {"SDA", "15  C1"},
+        {"GND", "11  GND"},
+        {"Vin", "9  3V3"},
+    };
+
+    fm_heading(canvas, "Si4713");
+    fm_right(canvas, 9, "Flipper GPIO");
+    for(size_t row = 0; row < COUNT_OF(connections); ++row) {
+        const uint8_t baseline = 19 + 7 * row;
+        const uint8_t wire_y = baseline - 3;
+        canvas_draw_str(canvas, 4, baseline, connections[row].module_pin);
+        canvas_draw_line(canvas, 31, wire_y, 83, wire_y);
+        canvas_draw_disc(canvas, 31, wire_y, 1);
+        canvas_draw_disc(canvas, 83, wire_y, 1);
+        fm_right(canvas, baseline, connections[row].flipper_pin);
+    }
+    canvas_draw_line(canvas, 4, 56, 123, 56);
+    canvas_draw_str(canvas, 4, 63, "Power off to wire");
+    fm_right(canvas, 63, "Back");
 }
 
 static void fm_draw_tx_ready(Canvas* canvas, const FmView* view) {
@@ -219,6 +254,9 @@ void fm_views_draw(Canvas* canvas, const FmView* view) {
         break;
     case FmSettingsScreen:
         fm_draw_settings(canvas, view);
+        break;
+    case FmWiringScreen:
+        fm_draw_wiring(canvas);
         break;
     }
 }

@@ -259,17 +259,19 @@ static void fm_edit_setting(FmView* view, int step) {
     case FmSettingAudio:
         draft->mono_audio = step > 0;
         break;
+    case FmSettingWiring:
+        return;
     }
+    view->save_failed = false;
 }
 
 static void fm_settings_input(FmApp* app, InputKey key) {
     furi_mutex_acquire(app->mutex, FuriWaitForever);
     FmView* view = &app->view;
     if(key == InputKeyUp && view->setting_item > FmSettingMode) view->setting_item--;
-    if(key == InputKeyDown && view->setting_item < FmSettingAudio) view->setting_item++;
+    if(key == InputKeyDown && view->setting_item < FmSettingWiring) view->setting_item++;
     if(key == InputKeyLeft || key == InputKeyRight) {
         fm_edit_setting(view, key == InputKeyRight ? 1 : -1);
-        view->save_failed = false;
     }
     furi_mutex_release(app->mutex);
     view_port_update(app->viewport);
@@ -321,7 +323,11 @@ static void fm_ok(FmApp* app) {
         fm_set_screen(app, FmTxReady, NULL);
         break;
     case FmSettingsScreen:
-        fm_commit_settings(app);
+        if(app->view.setting_item == FmSettingWiring) {
+            fm_set_screen(app, FmWiringScreen, NULL);
+        } else {
+            fm_commit_settings(app);
+        }
         break;
     default:
         break;
@@ -333,6 +339,10 @@ static bool fm_handle_input(FmApp* app, const FmInput* input) {
     const InputKey key = input->key;
     if(key == InputKeyBack) {
         if(screen == FmHome) return false;
+        if(screen == FmWiringScreen) {
+            fm_set_screen(app, FmSettingsScreen, NULL);
+            return true;
+        }
         si4713_stop();
         FmScreen next = FmHome;
         if(screen == FmSettingsScreen) {

@@ -2,6 +2,8 @@
 
 This wiring is for the Sigmanortec 3–5 V Si4713 breakout with a 3.5 mm audio jack. Use the pin labels printed on your module to locate each connection. [Module listing and pinout](https://sigmanortec.ro/en/fm-transmitter-module-si4713-i2c-3-5vdc)
 
+On the Flipper, select **FM App → Settings → Wiring diagram** and press **OK** to open it. Press **Back** to return to Settings. You can open it with the module disconnected. Use any jumper color and follow the labels. The gaps where lines cross show separate connections.
+
 ![Flipper Zero to Si4713 connection diagram](wiring.svg)
 
 Hold the Si4713 with the components facing you, the eleven-pin header along the bottom, and the 3.5 mm jack pointing right. Read the header left to right as shown below. The last pad, RIN, is square. [Sigmanortec board photo](https://sigmanortec.ro/2240/fm-transmitter-module-si4713-i2c-3-5vdc.jpg)
