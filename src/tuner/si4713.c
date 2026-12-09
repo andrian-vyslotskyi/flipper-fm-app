@@ -204,12 +204,14 @@ bool si4713_transmit(uint16_t frequency_100khz, uint8_t power_dbuv, bool mono_au
     uint8_t result[8];
 
     // Verify that the output is off before tuning to the selected frequency.
+    // Tune that same frequency again with the requested power set to apply the carrier state.
     if(!si4713_apply_tx_tune(power_off, sizeof(power_off), result) || result[5] != 0 ||
        !si4713_set_property(Si4713TxComponentEnable, components) ||
        !si4713_set_property(Si4713TxPreemphasis, Si4713Preemphasis50Us) ||
        !si4713_apply_tx_tune(tune_frequency, sizeof(tune_frequency), result) ||
        ((uint16_t)(result[2] << 8) | result[3]) != frequency_10khz || result[5] != 0 ||
-       !si4713_apply_tx_tune(tune_power, sizeof(tune_power), result)) {
+       !si4713_apply_tx_tune(tune_power, sizeof(tune_power), result) ||
+       !si4713_apply_tx_tune(tune_frequency, sizeof(tune_frequency), result)) {
         si4713_stop();
         return false;
     }
