@@ -32,4 +32,10 @@ uint16_t fm_map_frequency_100khz(size_t bin);
  */
 size_t fm_map_peaks(const FmMap* map, uint8_t min_level, uint16_t* bins, size_t capacity);
 
+/*
+ * Selects a quiet center with a clear 400 kHz guard on each side.
+ * Returns false if the sweep is incomplete, invalid, or has no qualifying frequency.
+ */
+bool fm_map_quiet_frequency_100khz(const FmMap* map, uint16_t* frequency_100khz);
+
 #endif

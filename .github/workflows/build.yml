@@ -1,8 +1,8 @@
-name: Build FM Scanner
+name: Build FM App
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/fm-app-v0.2]
   pull_request:
     branches: [main]
 
@@ -50,7 +50,7 @@ jobs:
           ufbt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: fm-scanner-${{ matrix.firmware }}
+          name: fm-app-${{ matrix.firmware }}
           path: dist/flipper_fm_scanner.fap
           if-no-files-found: error
 
@@ -62,7 +62,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: read
-    concurrency: fm-scanner-release
+    concurrency: fm-app-release
     defaults:
       run:
         shell: bash
@@ -114,7 +114,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: steps.version.outputs.tag != ''
         with:
-          pattern: fm-scanner-*
+          pattern: fm-app-*
           path: release-artifacts
       - name: Tag and publish firmware assets
         if: steps.version.outputs.tag != ''
@@ -124,7 +124,7 @@ jobs:
         run: |
           mkdir release-assets
           shopt -s nullglob
-          artifacts=(release-artifacts/fm-scanner-*)
+          artifacts=(release-artifacts/fm-app-*)
           if [[ ${#artifacts[@]} -ne 3 ]]; then
             echo "Expected three firmware builds." >&2
             exit 1
@@ -135,4 +135,4 @@ jobs:
             cp "$artifact/flipper_fm_scanner.fap" "release-assets/$name.fap"
           done
           gh release create "$RELEASE_TAG" release-assets/*.fap --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" --title "FM Scanner $RELEASE_TAG" --generate-notes
+            --target "$GITHUB_SHA" --title "FM App $RELEASE_TAG" --generate-notes
